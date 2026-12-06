@@ -1,0 +1,94 @@
+
+<div class="register-page">
+  <div class="register-card">
+
+    <div class="brand">
+      <h1>Shop<span>Ease</span></h1>
+      <p>Create your account</p>
+    </div>
+
+    <div class="form-heading">
+      <h2>Get started</h2>
+      <p>Enter your details to create an account.</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input
+          id="fullName"
+          type="text"
+          placeholder="Enter your full name"
+          formControlName="fullName"
+        />
+
+        @if (registerForm.controls.fullName.touched &&
+        registerForm.controls.fullName.invalid) {
+          <small class="error">Please enter your full name.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          formControlName="email"
+        />
+
+        @if (registerForm.controls.email.touched &&
+        registerForm.controls.email.invalid) {
+          <small class="error">Enter a valid email address.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Create a password"
+          formControlName="password"
+        />
+
+        @if (registerForm.controls.password.touched &&
+        registerForm.controls.password.invalid) {
+          <small class="error">
+            Password must contain at least 8 characters.
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="phoneNumber">Phone Number <span>(Optional)</span></label>
+        <input
+          id="phoneNumber"
+          type="tel"
+          placeholder="Enter your phone number"
+          formControlName="phoneNumber"
+        />
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      @if (successMessage) {
+        <p class="success-message">{{ successMessage }}</p>
+      }
+
+      <button type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+    </form>
+
+    <div class="login-link">
+      Already have an account?
+      <a href="/login">Sign in</a>
+    </div>
+
+  </div>
+</div>

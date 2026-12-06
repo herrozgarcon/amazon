@@ -1,0 +1,90 @@
+
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="brand">
+      <h1>Shop<span>Ease</span></h1>
+      <p>Welcome back!</p>
+    </div>
+
+    <div class="form-heading">
+      <h2>Sign in</h2>
+      <p>Enter your credentials to access your account.</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          formControlName="email"
+        />
+
+        @if (loginForm.controls.email.touched &&
+        loginForm.controls.email.invalid) {
+          <small class="error">
+            @if (loginForm.controls.email.hasError('required')) {
+              Email address is required.
+            } @else {
+              Enter a valid email address.
+            }
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+
+        <div class="password-wrapper">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            formControlName="password"
+          />
+
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="showPassword = !showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+
+        @if (loginForm.controls.password.touched &&
+        loginForm.controls.password.invalid) {
+          <small class="error">Password is required.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error-message">{{ errorMessage() }}</p>
+      }
+
+      @if (successMessage()) {
+        <p class="success-message">{{ successMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Signing In...' : 'Sign In' }}
+      </button>
+
+    </form>
+
+
+    <div class="register-link">
+      Don't have an account?
+      <a routerLink="/register">Create account</a>
+    </div>
+
+  </div>
+</div>

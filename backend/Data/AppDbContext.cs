@@ -1,0 +1,54 @@
+using amazon.Features.Users.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace amazon.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    // Database tables
+    public DbSet<Users> Users { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Users table configuration
+        modelBuilder.Entity<Users>(entity =>
+        {
+            entity.ToTable("Users");
+
+            entity.HasKey(u => u.UsersId);
+
+            entity.Property(u => u.UsersId)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(u => u.FullName)
+                .HasColumnType("varchar(100)")
+                .IsRequired();
+
+            entity.Property(u => u.Email)
+                .HasColumnType("varchar(150)")
+                .IsRequired();
+
+            entity.HasIndex(u => u.Email)
+                .IsUnique();
+
+            entity.Property(u => u.PasswordHash)
+                .HasColumnType("varchar(255)")
+                .IsRequired();
+
+            entity.Property(u => u.PhoneNumber)
+                .HasColumnType("varchar(15)")
+                .IsRequired(false);
+
+            entity.Property(u => u.CreatedAt)
+                .HasColumnType("datetime")
+                .IsRequired();
+        });
+    }
+}
