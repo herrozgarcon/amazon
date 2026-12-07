@@ -1,0 +1,147 @@
+<div class="product-container">
+
+  <h3>{{ editingProduct() ? 'Edit Product' : 'Create Product' }}</h3>
+
+  <button class="btn btn-primary" type="button" (click)="openCreateForm()">
+    <span>+</span> Add Product
+  </button>
+
+  @if (showForm()) {
+    <div class="product-form">
+
+      <h3>Create Product</h3>
+
+      <form
+        [formGroup]="productForm"
+        (ngSubmit)="editingProduct() ? updateProduct() : createProduct()">
+
+        <div>
+          <label>Product Name</label>
+          <input type="text" formControlName="name" placeholder="Enter product name">
+        </div>
+
+        <div>
+          <label>Category</label>
+
+          <select formControlName="categoryId">
+            <option [ngValue]="0" disabled>Select Category</option>
+
+            @for (category of categories(); track category.categoryId) {
+              <option [ngValue]="category.categoryId">
+                {{ category.name }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label>Description</label>
+          <textarea formControlName="description" placeholder="Enter description"></textarea>
+        </div>
+
+        <div>
+          <label>Price (₹)</label>
+          <input type="number" formControlName="price">
+        </div>
+
+        <div>
+          <label>Stock Quantity</label>
+          <input type="number" formControlName="stockQuantity">
+        </div>
+
+        <div>
+          <label>Image URL</label>
+          <input type="text" formControlName="imageUrl" placeholder="Enter image URL">
+        </div>
+
+        <button
+          class="btn btn-primary"
+          type="submit"
+          [disabled]="productForm.invalid || isSaving()">
+          {{ isSaving() ? 'Saving...' : (editingProduct() ? 'Update Product' : 'Save Product') }}
+        </button>
+
+        <button
+          class="btn btn-secondary"
+          type="button"
+          (click)="showForm.set(false)">
+          Cancel
+        </button>
+
+      </form>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p>Loading products...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+
+    @if (products().length > 0) {
+
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Category ID</th>
+          <th>Price</th>
+          <th>Stock</th>
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products(); track product.productId) {
+            <tr>
+              <td>{{ product.productId }}</td>
+
+              <td>
+                @if (product.imageUrl) {
+                  <img
+                    [src]="product.imageUrl"
+                    [alt]="product.name"
+                    width="50"
+                  />
+                } @else {
+                  <span>No image</span>
+                }
+              </td>
+
+              <td>{{ product.name }}</td>
+              <td>{{ product.categoryId }}</td>
+              <td>{{ product.price | currency:'INR' }}</td>
+              <td>{{ product.stockQuantity }}</td>
+
+              <td class="actions">
+                <button
+                  class="btn btn-edit"
+                  type="button"
+                  (click)="openEditForm(product)">
+                  Edit
+                </button>
+
+                <button
+                  class="btn btn-danger"
+                  type="button"
+                  (click)="deleteProduct(product)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+    } @else {
+      <p>No products available.</p>
+    }
+
+  }
+
+</div>

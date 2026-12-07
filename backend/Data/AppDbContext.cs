@@ -1,4 +1,5 @@
 using amazon.Features.Categories.Models;
+using amazon.Features.Products.Models;
 using amazon.Features.Users.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,8 @@ public class AppDbContext : DbContext
     // Database tables
     public DbSet<Users> Users { get; set; }
     public DbSet<Category> Categories { get; set; }
+    
+    public DbSet<Product> Products { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,5 +73,42 @@ public class AppDbContext : DbContext
                     .IsRequired(false);
             }
         );
+
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.ToTable("Products");
+
+            entity.HasKey(p => p.ProductId);
+
+            entity.Property(p => p.ProductId)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(p => p.CategoryId)
+                .IsRequired();
+
+            entity.Property(p => p.Name)
+                .HasColumnType("varchar(150)")
+                .IsRequired();
+
+            entity.Property(p => p.Description)
+                .HasColumnType("text")
+                .IsRequired(false);
+
+            entity.Property(p => p.Price)
+                .HasColumnType("decimal(10,2)")
+                .IsRequired();
+
+            entity.Property(p => p.StockQuantity)
+                .IsRequired();
+
+            entity.Property(p => p.ImageUrl)
+                .HasColumnType("varchar(500)")
+                .IsRequired(false);
+
+            entity.HasOne<Category>()
+                .WithMany()
+                .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

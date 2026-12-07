@@ -4,6 +4,10 @@ using amazon.Features.Categories.repositories;
 using amazon.Features.Categories.repositories.interfaceRepos;
 using amazon.Features.Categories.Services;
 using amazon.Features.Categories.Services.interfaceServices;
+using amazon.Features.Products.repositories;
+using amazon.Features.Products.repositories.interfaceRepos;
+using amazon.Features.Products.Services;
+using amazon.Features.Products.Services.interfaceServices;
 using amazon.Features.Users.Models;
 using amazon.Features.Users.repositories;
 using amazon.Features.Users.repositories.interfaceRepos;
@@ -50,6 +54,9 @@ builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
