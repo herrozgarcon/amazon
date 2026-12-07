@@ -1,3 +1,4 @@
+using amazon.Features.Categories.Models;
 using amazon.Features.Users.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,7 @@ public class AppDbContext : DbContext
 
     // Database tables
     public DbSet<Users> Users { get; set; }
+    public DbSet<Category> Categories { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,5 +52,23 @@ public class AppDbContext : DbContext
                 .HasColumnType("datetime")
                 .IsRequired();
         });
+
+        modelBuilder.Entity<Category>(entity =>
+            {
+                entity.ToTable("Categories")
+                    .HasKey(c => c.CategoryId);
+             
+                entity.Property(c => c.CategoryId)
+                    .ValueGeneratedOnAdd();
+                
+                entity.Property(c=>c.Name)
+                    .HasColumnType("varchar(100)")
+                    .IsRequired();
+                
+                entity.Property(c => c.Description)
+                    .HasColumnType("text")
+                    .IsRequired(false);
+            }
+        );
     }
 }

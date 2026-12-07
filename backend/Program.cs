@@ -1,5 +1,9 @@
 using System.Text;
 using amazon.Data;
+using amazon.Features.Categories.repositories;
+using amazon.Features.Categories.repositories.interfaceRepos;
+using amazon.Features.Categories.Services;
+using amazon.Features.Categories.Services.interfaceServices;
 using amazon.Features.Users.Models;
 using amazon.Features.Users.repositories;
 using amazon.Features.Users.repositories.interfaceRepos;
@@ -43,6 +47,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
+
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
