@@ -1,7 +1,6 @@
-
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
+import { finalize } from 'rxjs';
 import { CategoryService } from '../services/category.service';
 import { Category } from '../models/category.model';
 
@@ -13,182 +12,84 @@ import { Category } from '../models/category.model';
   styleUrl: './category-management.css'
 })
 export class CategoryManagement implements OnInit {
-
   private readonly categoryService = inject(CategoryService);
   private readonly fb = inject(FormBuilder);
 
-  categories = signal<Category[]>([]);
-  isLoading = signal(false);
-  errorMessage = signal('');
-  successMessage = signal('');
-  editingCategory = signal<Category | null>(null);
-
-  showForm = signal(false);
-  isSaving = signal(false);
-
-  categoryForm = this.fb.nonNullable.group({
+  readonly categories = signal<Category[]>([]);
+  readonly isLoading = signal(false);
+  readonly isSaving = signal(false);
+  readonly showForm = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
+  readonly editingCategory = signal<Category | null>(null);
+  readonly searchTerm = signal('');
+  readonly filteredCategories = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    return this.categories().filter(category => !term || category.name.toLowerCase().includes(term));
+  });
+  readonly categoryForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['']
   });
 
-  ngOnInit(): void {
-    this.loadCategories();
-  }
+  ngOnInit(): void { this.loadCategories(); }
 
   loadCategories(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
-
-    this.categoryService.getAllCategories().subscribe({
-      next: (response) => {
-        this.categories.set(response);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        console.error(error);
-        this.errorMessage.set('Unable to load categories.');
-        this.isLoading.set(false);
-      }
+    this.categoryService.getAllCategories().pipe(finalize(() => this.isLoading.set(false))).subscribe({
+      next: response => this.categories.set(response),
+      error: error => this.errorMessage.set(error.status === 0 ? 'Unable to connect to the server. Check that the API is running.' : error.status === 401 || error.status === 403 ? 'Your session cannot access categories. Please sign in again.' : 'Unable to load categories.')
     });
   }
+
   openCreateForm(): void {
     this.editingCategory.set(null);
-
-    this.categoryForm.reset({
-      name: '',
-      description: ''
-    });
-
+    this.categoryForm.reset({ name: '', description: '' });
     this.errorMessage.set('');
-    this.successMessage.set('');
     this.showForm.set(true);
   }
 
   openEditForm(category: Category): void {
     this.editingCategory.set(category);
-
-    this.categoryForm.reset({
-      name: category.name,
-      description: category.description ?? ''
-    });
-
+    this.categoryForm.reset({ name: category.name, description: category.description ?? '' });
     this.errorMessage.set('');
-    this.successMessage.set('');
     this.showForm.set(true);
   }
 
-  updateCategory(): void {
-    const category = this.editingCategory();
-
-    if (!category || this.categoryForm.invalid) {
-      this.categoryForm.markAllAsTouched();
-      return;
-    }
-
-    this.isSaving.set(true);
-    this.errorMessage.set('');
-
-    const request = {
-      name: this.categoryForm.controls.name.value.trim(),
-      description:
-        this.categoryForm.controls.description.value.trim() || null
-    };
-
-    this.categoryService.updateCategory(
-      category.categoryId,
-      request
-    ).subscribe({
-      next: () => {
-        this.successMessage.set('Category updated successfully.');
-        this.isSaving.set(false);
-        this.closeForm();
-        this.loadCategories();
-      },
-      error: (error) => {
-        console.error(error);
-        this.errorMessage.set('Failed to update category.');
-        this.isSaving.set(false);
-      }
-    });
-  }
+  closeForm(): void { this.showForm.set(false); this.editingCategory.set(null); }
 
   saveCategory(): void {
-    if (this.editingCategory()) {
-      this.updateCategory();
-    } else {
-      this.createCategory();
-    }
-  }
-
-  closeForm(): void {
-    this.showForm.set(false);
-    this.categoryForm.reset();
-  }
-
-  createCategory(): void {
-    if (this.categoryForm.invalid) {
-      this.categoryForm.markAllAsTouched();
-      return;
-    }
-
+    if (this.categoryForm.invalid) { this.categoryForm.markAllAsTouched(); return; }
+    const category = this.editingCategory();
+    const values = this.categoryForm.getRawValue();
+    const request = { name: values.name.trim(), description: values.description.trim() || null };
     this.isSaving.set(true);
     this.errorMessage.set('');
-
-    const request = {
-      name: this.categoryForm.controls.name.value.trim(),
-      description:
-        this.categoryForm.controls.description.value.trim() || null
-    };
-
-    this.categoryService.createCategory(request).subscribe({
+    const operation = category
+      ? this.categoryService.updateCategory(category.categoryId, request)
+      : this.categoryService.createCategory(request);
+    operation.pipe(finalize(() => this.isSaving.set(false))).subscribe({
       next: () => {
-        this.successMessage.set('Category created successfully.');
-        this.isSaving.set(false);
+        this.successMessage.set(category ? 'Category updated successfully.' : 'Category created successfully.');
         this.closeForm();
         this.loadCategories();
       },
-      error: (error) => {
-        console.error(error);
-        this.errorMessage.set('Failed to create category.');
-        this.isSaving.set(false);
-      }
+      error: error => this.errorMessage.set(error.status === 0 ? 'Unable to connect to the server.' : error.error?.message || (category ? 'Failed to update category.' : 'Failed to create category.'))
     });
   }
-
 
   deleteCategory(category: Category): void {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${category.name}"?`
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
+    if (!window.confirm(`Are you sure you want to delete “${category.name}”?`)) return;
     this.errorMessage.set('');
     this.successMessage.set('');
-
     this.categoryService.deleteCategory(category.categoryId).subscribe({
-      next: () => {
-        this.successMessage.set('Category deleted successfully.');
-        this.loadCategories();
-      },
-      error: (error) => {
-        console.error('Error deleting category:', error);
-
-        if (error.status === 409) {
-          this.errorMessage.set(
-            'Cannot delete this category because products are associated with it.'
-          );
-        } else if (error.status === 404) {
-          this.errorMessage.set('Category not found.');
-          this.loadCategories();
-        } else {
-          this.errorMessage.set('Failed to delete category.');
-        }
+      next: () => { this.successMessage.set('Category deleted successfully.'); this.loadCategories(); },
+      error: error => {
+        if (error.status === 409) this.errorMessage.set('Cannot delete this category because products are associated with it.');
+        else if (error.status === 404) { this.errorMessage.set('Category not found.'); this.loadCategories(); }
+        else this.errorMessage.set(error.status === 0 ? 'Unable to connect to the server.' : error.error?.message || 'Failed to delete category.');
       }
     });
   }
-
-
 }

@@ -1,5 +1,6 @@
 using amazon.Features.Categories.DTOs;
 using amazon.Features.Categories.Services.interfaceServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace amazon.Features.Categories.Controllers;
@@ -16,6 +17,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Customer")]
     public async Task<IActionResult> GetAll()
     {
         var categories = await _categoryService.GetAllAsync();
@@ -23,6 +25,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpGet("{categoryId:int}")]
+    [Authorize(Roles = "Admin,Customer")]
     public async Task<IActionResult> GetById(int categoryId)
     {
         var category = await _categoryService.GetByIdAsync(categoryId);
@@ -34,6 +37,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(
         [FromBody] CreateCategoryRequest request)
     {
@@ -54,6 +58,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPut("{categoryId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(
         int categoryId,
         [FromBody] UpdateCategoryRequest request)
@@ -75,6 +80,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpDelete("{categoryId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int categoryId)
     {
         try

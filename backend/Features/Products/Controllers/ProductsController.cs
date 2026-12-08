@@ -1,5 +1,6 @@
 using amazon.Features.Products.DTOs;
 using amazon.Features.Products.Services.interfaceServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace amazon.Features.Products.Controllers;
@@ -17,6 +18,7 @@ public class ProductsController : ControllerBase
 
     // GET: api/Products
     [HttpGet]
+    [Authorize(Roles = "Admin,Customer")]
     public async Task<IActionResult> GetAll()
     {
         var products = await _productService.GetAllAsync();
@@ -25,6 +27,7 @@ public class ProductsController : ControllerBase
 
     // GET: api/Products/5
     [HttpGet("{productId:int}")]
+    [Authorize(Roles = "Admin,Customer")]
     public async Task<IActionResult> GetById([FromRoute] int productId)
     {
         var product = await _productService.GetByIdAsync(productId);
@@ -37,6 +40,7 @@ public class ProductsController : ControllerBase
 
     // POST: api/Products
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(
         [FromBody] CreateProductRequest request)
     {
@@ -57,6 +61,7 @@ public class ProductsController : ControllerBase
 
     // PUT: api/Products/5
     [HttpPut("{productId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(
         [FromRoute] int productId,
         [FromBody] UpdateProductRequest request)
@@ -78,6 +83,7 @@ public class ProductsController : ControllerBase
 
     // DELETE: api/Products/5
     [HttpDelete("{productId:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(
         [FromRoute] int productId)
     {

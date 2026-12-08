@@ -5,14 +5,16 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import {finalize} from 'rxjs';
+import {AuthService} from '../services/auth';
 
 interface LoginResponse {
   userId: number;
   fullName: string;
   email: string;
+  role: string;
   token: string;
   expiresAt: string;
 }
@@ -27,6 +29,8 @@ interface LoginResponse {
 export class Login {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
 
   showPassword = false;
@@ -63,20 +67,24 @@ export class Login {
       )
       .subscribe({
         next: (response) => {
-          sessionStorage.setItem('authToken', response.token);
-
-          sessionStorage.setItem(
-            'currentUser',
-            JSON.stringify({
-              userId: response.userId,
-              fullName: response.fullName,
-              email: response.email
-            })
-          );
+          this.authService.storeSession(response.token, {
+            userId: response.userId,
+            fullName: response.fullName,
+            email: response.email,
+            role: response.role
+          });
 
           this.successMessage.set(
             `You are successfully logged in, ${response.fullName}!`
           );
+          if (response.role === 'Admin') {
+            this.router.navigate(['/admin-dashboard']);
+          } else if (response.role === 'Customer') {
+            this.router.navigate(['/customer-dashboard']);
+          } else {
+            this.errorMessage.set('Invalid user role. Please contact support.');
+            this.authService.logout();
+          }
         },
         error: (error) => {
           if (error.status === 401) {

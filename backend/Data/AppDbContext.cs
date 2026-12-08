@@ -50,6 +50,17 @@ public class AppDbContext : DbContext
             entity.Property(u => u.PhoneNumber)
                 .HasColumnType("varchar(15)")
                 .IsRequired(false);
+            
+            entity.Property(u => u.Role)
+                .HasColumnType("varchar(20)")
+                .HasDefaultValue("Customer")
+                .IsRequired();
+
+            entity.Property(u => u.IsActive)
+                .HasColumnType("bit")
+                .HasDefaultValue(true)
+                .IsRequired();
+
 
             entity.Property(u => u.CreatedAt)
                 .HasColumnType("datetime")

@@ -43,9 +43,34 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+    
+    options.AddSecurityRequirement(document =>
+        new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            {
+                new Microsoft.OpenApi.OpenApiSecuritySchemeReference(
+                    "Bearer",
+                    document
+                ),
+                new List<string>()
+            }
+        });
+    
+});
 
-builder.Services.AddSwaggerGen();
+
+
 
 // DI Injection 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -94,8 +119,12 @@ builder.Services
             ClockSkew = TimeSpan.Zero
         };
     });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
+await AdminSeeder.SeedAsync(app.Services);
 
 
 // Configure the HTTP request pipeline.

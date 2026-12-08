@@ -1,0 +1,31 @@
+<div class="overview">
+  <div class="page-heading"><div><p class="eyebrow">STORE OVERVIEW</p><h1>Dashboard</h1><p class="subtitle">Here’s what’s happening with your store.</p></div><a class="primary-action" routerLink="/admin-dashboard/products">＋ Add product</a></div>
+
+  <section class="metric-grid" aria-label="Store summary">
+    <article class="metric-card"><div class="metric-top"><span>Total products</span><span class="metric-icon blue">▦</span></div><strong>{{ productsLoading() ? '—' : productsError() ? 'Unavailable' : products().length }}</strong><small>{{ productsError() ? 'Could not load product data' : 'Across your catalog' }}</small></article>
+    <article class="metric-card"><div class="metric-top"><span>Total categories</span><span class="metric-icon violet">▤</span></div><strong>{{ categoriesLoading() ? '—' : categoriesError() ? 'Unavailable' : categories().length }}</strong><small>{{ categoriesError() ? 'Could not load category data' : 'Organizing your catalog' }}</small></article>
+    <article class="metric-card unavailable"><div class="metric-top"><span>Total customers</span><span class="metric-icon gray">♙</span></div><strong>Unavailable</strong><small>No customer summary endpoint is connected</small></article>
+    <article class="metric-card unavailable"><div class="metric-top"><span>Total orders</span><span class="metric-icon amber">▣</span></div><strong>Unavailable</strong><small>No order summary endpoint is connected</small></article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel recent-panel"><div class="panel-heading"><div><h2>Recent products</h2><p>Latest items in your catalog</p></div><a routerLink="/admin-dashboard/products">View all <span>→</span></a></div>
+      @if (productsLoading()) { <div class="state">Loading products…</div> }
+      @else if (productsError()) { <div class="state error-state">Products could not be loaded. Try again from Products.</div> }
+      @else if (recentProducts().length === 0) { <div class="state">No products yet. Add your first product to get started.</div> }
+      @else { <div class="table-scroll"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead><tbody>@for (product of recentProducts(); track product.productId) {<tr><td><div class="product-cell">@if (product.imageUrl) {<img [src]="product.imageUrl" [alt]="product.name" loading="lazy">} @else {<span class="image-placeholder">▦</span>}<span>{{ product.name }}</span></div></td><td>{{ product.price | currency:'INR' }}</td><td>{{ product.stockQuantity }}</td><td><span class="stock-pill" [class.low]="product.stockQuantity <= 5" [class.out]="product.stockQuantity === 0">{{ product.stockQuantity === 0 ? 'Out of stock' : product.stockQuantity <= 5 ? 'Low stock' : 'In stock' }}</span></td></tr>}</tbody></table></div> }
+    </article>
+    <article class="panel inventory-panel"><div class="panel-heading"><div><h2>Inventory</h2><p>Current stock snapshot</p></div></div><div class="inventory-stats"><div><span>Units in stock</span><strong>{{ productsLoading() ? '—' : productsError() ? 'Unavailable' : inventoryUnits() }}</strong></div><div><span>Stock value</span><strong>{{ productsLoading() ? '—' : productsError() ? 'Unavailable' : (inventoryValue() | currency:'INR') }}</strong></div></div><div class="low-stock-heading"><strong>Low stock</strong><a routerLink="/admin-dashboard/products">Manage</a></div>
+      @if (productsLoading()) { <div class="state compact">Loading inventory…</div> }
+      @else if (productsError()) { <div class="state compact">Inventory unavailable</div> }
+      @else if (lowStock().length === 0) { <div class="state compact">No low-stock products</div> }
+      @else { <div class="low-stock-list">@for (product of lowStock(); track product.productId) {<div class="low-stock-item"><span>{{ product.name }}</span><strong>{{ product.stockQuantity }} left</strong></div>}</div> }
+    </article>
+  </section>
+  <section class="content-grid lower-grid">
+    <article class="panel"><div class="panel-heading"><div><h2>Recently added categories</h2><p>Latest catalog groups</p></div><a routerLink="/admin-dashboard/categories">View all <span>→</span></a></div>
+      @if (categoriesLoading()) {<div class="state">Loading categories…</div>} @else if (categoriesError()) {<div class="state error-state">Categories could not be loaded.</div>} @else if (!recentCategories().length) {<div class="state">No categories yet.</div>} @else {<div class="category-list">@for (category of recentCategories(); track category.categoryId) {<div class="category-row"><span class="category-icon">▤</span><div><strong>{{ category.name }}</strong><small>{{ category.description || 'No description' }}</small></div></div>}</div>}
+    </article>
+    <article class="panel quick-panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Common store tasks</p></div></div><a routerLink="/admin-dashboard/products"><span class="quick-icon">＋</span><span><strong>Add a product</strong><small>Create a new catalog item</small></span><b>→</b></a><a routerLink="/admin-dashboard/categories"><span class="quick-icon purple">＋</span><span><strong>Add a category</strong><small>Organize your products</small></span><b>→</b></a></article>
+  </section>
+</div>

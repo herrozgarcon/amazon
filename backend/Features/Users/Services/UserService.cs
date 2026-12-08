@@ -97,6 +97,13 @@ public async Task<LoginResponse> LoginAsync(LoginRequest request)
 
     if (passwordResult == PasswordVerificationResult.Failed)
         throw new UnauthorizedAccessException("Invalid email or password.");
+    
+    if (!user.IsActive)
+    {
+        throw new UnauthorizedAccessException(
+            "Your account is inactive. Please contact support."
+        );
+    }
 
     var jwtSettings = _configuration.GetSection("Jwt");
 
@@ -118,12 +125,13 @@ public async Task<LoginResponse> LoginAsync(LoginRequest request)
         securityKey,
         SecurityAlgorithms.HmacSha256
     );
-
+    
     var claims = new[]
     {
         new Claim(ClaimTypes.NameIdentifier, user.UsersId.ToString()),
         new Claim(ClaimTypes.Name, user.FullName),
-        new Claim(ClaimTypes.Email, user.Email)
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role)
     };
 
     var expiresAt = DateTime.UtcNow.AddMinutes(expiryInMinutes);
@@ -143,6 +151,7 @@ public async Task<LoginResponse> LoginAsync(LoginRequest request)
         UserId = user.UsersId,
         FullName = user.FullName,
         Email = user.Email,
+        Role = user.Role,
         Token = tokenString,
         ExpiresAt = expiresAt
     };

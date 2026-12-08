@@ -1,147 +1,41 @@
-<div class="product-container">
+<section class="products-page">
+  <header class="page-heading">
+    <div><p class="eyebrow">CATALOG</p><h1>Products</h1><p class="subtitle">Manage your store’s products, pricing, and stock.</p></div>
+    <button class="primary-button" type="button" (click)="openCreateForm()">＋ Add Product</button>
+  </header>
 
-  <h3>{{ editingProduct() ? 'Edit Product' : 'Create Product' }}</h3>
-
-  <button class="btn btn-primary" type="button" (click)="openCreateForm()">
-    <span>+</span> Add Product
-  </button>
+  @if (successMessage()) { <div class="notice success" role="status">{{ successMessage() }}<button type="button" aria-label="Dismiss message" (click)="successMessage.set('')">×</button></div> }
+  @if (errorMessage()) { <div class="notice error" role="alert">{{ errorMessage() }}<button type="button" aria-label="Dismiss message" (click)="errorMessage.set('')">×</button></div> }
 
   @if (showForm()) {
-    <div class="product-form">
-
-      <h3>Create Product</h3>
-
-      <form
-        [formGroup]="productForm"
-        (ngSubmit)="editingProduct() ? updateProduct() : createProduct()">
-
-        <div>
-          <label>Product Name</label>
-          <input type="text" formControlName="name" placeholder="Enter product name">
+    <section class="form-card" aria-labelledby="form-title">
+      <div class="form-heading"><div><h2 id="form-title">{{ editingProduct() ? 'Edit product' : 'Create product' }}</h2><p>Enter the product details below.</p></div><button class="icon-close" type="button" aria-label="Close form" (click)="closeForm()">×</button></div>
+      @if (categoryError()) { <p class="notice error">{{ categoryError() }}</p> }
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="form-grid">
+          <label>Product name<input type="text" formControlName="name" placeholder="e.g. Everyday Backpack" maxlength="150"><span class="field-error">@if (productForm.controls.name.touched && productForm.controls.name.invalid) { Product name is required (up to 150 characters). }</span></label>
+          <label>Category<select formControlName="categoryId"><option [ngValue]="0">Select a category</option>@for (category of categories(); track category.categoryId) {<option [ngValue]="category.categoryId">{{ category.name }}</option>}</select><span class="field-error">@if (productForm.controls.categoryId.touched && productForm.controls.categoryId.invalid) { Select a category. }</span></label>
+          <label>Price (₹)<input type="number" formControlName="price" min="0" step="0.01" placeholder="0.00"><span class="field-error">@if (productForm.controls.price.touched && productForm.controls.price.invalid) { Enter a valid non-negative price. }</span></label>
+          <label>Stock quantity<input type="number" formControlName="stockQuantity" min="0" step="1" placeholder="0"><span class="field-error">@if (productForm.controls.stockQuantity.touched && productForm.controls.stockQuantity.invalid) { Stock must be zero or greater. }</span></label>
+          <label class="full-width">Image URL<input type="url" formControlName="imageUrl" placeholder="https://example.com/product.jpg">@if (productForm.controls.imageUrl.value) {<span class="preview-label">Image preview</span><img class="form-preview" [src]="productForm.controls.imageUrl.value" alt="Product image preview">}</label>
+          <label class="full-width">Description<textarea formControlName="description" rows="3" placeholder="Describe this product"></textarea></label>
         </div>
-
-        <div>
-          <label>Category</label>
-
-          <select formControlName="categoryId">
-            <option [ngValue]="0" disabled>Select Category</option>
-
-            @for (category of categories(); track category.categoryId) {
-              <option [ngValue]="category.categoryId">
-                {{ category.name }}
-              </option>
-            }
-          </select>
-        </div>
-
-        <div>
-          <label>Description</label>
-          <textarea formControlName="description" placeholder="Enter description"></textarea>
-        </div>
-
-        <div>
-          <label>Price (₹)</label>
-          <input type="number" formControlName="price">
-        </div>
-
-        <div>
-          <label>Stock Quantity</label>
-          <input type="number" formControlName="stockQuantity">
-        </div>
-
-        <div>
-          <label>Image URL</label>
-          <input type="text" formControlName="imageUrl" placeholder="Enter image URL">
-        </div>
-
-        <button
-          class="btn btn-primary"
-          type="submit"
-          [disabled]="productForm.invalid || isSaving()">
-          {{ isSaving() ? 'Saving...' : (editingProduct() ? 'Update Product' : 'Save Product') }}
-        </button>
-
-        <button
-          class="btn btn-secondary"
-          type="button"
-          (click)="showForm.set(false)">
-          Cancel
-        </button>
-
+        <div class="form-actions"><button class="secondary-button" type="button" (click)="closeForm()">Cancel</button><button class="primary-button" type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : editingProduct() ? 'Save changes' : 'Create product' }}</button></div>
       </form>
-    </div>
+    </section>
   }
 
-  @if (isLoading()) {
-    <p>Loading products...</p>
-  }
-
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
-  }
-
-  @if (!isLoading() && !errorMessage()) {
-
-    @if (products().length > 0) {
-
-      <table>
-        <thead>
-        <tr>
-          <th>ID</th>
-          <th>Image</th>
-          <th>Name</th>
-          <th>Category ID</th>
-          <th>Price</th>
-          <th>Stock</th>
-        </tr>
-        </thead>
-
-        <tbody>
-          @for (product of products(); track product.productId) {
-            <tr>
-              <td>{{ product.productId }}</td>
-
-              <td>
-                @if (product.imageUrl) {
-                  <img
-                    [src]="product.imageUrl"
-                    [alt]="product.name"
-                    width="50"
-                  />
-                } @else {
-                  <span>No image</span>
-                }
-              </td>
-
-              <td>{{ product.name }}</td>
-              <td>{{ product.categoryId }}</td>
-              <td>{{ product.price | currency:'INR' }}</td>
-              <td>{{ product.stockQuantity }}</td>
-
-              <td class="actions">
-                <button
-                  class="btn btn-edit"
-                  type="button"
-                  (click)="openEditForm(product)">
-                  Edit
-                </button>
-
-                <button
-                  class="btn btn-danger"
-                  type="button"
-                  (click)="deleteProduct(product)">
-                  Delete
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-
-    } @else {
-      <p>No products available.</p>
+  <section class="product-panel">
+    <div class="panel-toolbar"><div><h2>Product list</h2><p>{{ products().length }} {{ products().length === 1 ? 'product' : 'products' }} in your catalog</p></div><div class="filters"><label class="search-box"><span>⌕</span><input type="search" placeholder="Search products" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)"></label><select aria-label="Filter by category" [value]="selectedCategory()" (change)="selectedCategory.set($any($event.target).value)"><option value="all">All categories</option>@for (category of categories(); track category.categoryId) {<option [value]="category.categoryId">{{ category.name }}</option>}</select></div></div>
+    @if (isLoading()) { <div class="state"><span class="spinner"></span>Loading products…</div> }
+    @else if (errorMessage() && products().length === 0) { <div class="state error-state">{{ errorMessage() }}</div> }
+    @else if (filteredProducts().length === 0) { <div class="state">{{ products().length ? 'No products match your search.' : 'No products yet. Add your first product to get started.' }}</div> }
+    @else {
+      <div class="table-scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+        @for (product of filteredProducts(); track product.productId) {
+          <tr><td><div class="product-info">@if (product.imageUrl) {<img [src]="product.imageUrl" [alt]="product.name" loading="lazy">} @else {<span class="image-placeholder">▦</span>}<div><strong>{{ product.name }}</strong><small>{{ product.description || 'No description' }}</small></div></div></td><td>{{ categoryName(product.categoryId) }}</td><td class="price">{{ product.price | currency:'INR' }}</td><td>{{ product.stockQuantity }}</td><td><span class="stock-badge" [class.low]="product.stockQuantity > 0 && product.stockQuantity <= 5" [class.out]="product.stockQuantity === 0">{{ stockLabel(product.stockQuantity) }}</span></td><td><div class="row-actions"><button type="button" (click)="openEditForm(product)">Edit</button><button class="delete-action" type="button" (click)="deleteProduct(product)">Delete</button></div></td></tr>
+        }
+      </tbody></table></div>
     }
-
-  }
-
-</div>
+  </section>
+</section>
