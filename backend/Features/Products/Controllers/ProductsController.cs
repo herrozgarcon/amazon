@@ -94,4 +94,23 @@ public class ProductsController : ControllerBase
 
         return Ok(new { message = "Product deleted successfully." });
     }
+    
+    
+// GET: api/Products/search
+    [HttpGet("search")]
+    [Authorize(Roles = "Admin,Customer")]
+    public async Task<IActionResult> Search(
+        [FromQuery] ProductSearchRequest request)
+    {
+        try
+        {
+            var result = await _productService.SearchAsync(request);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
 }

@@ -1,3 +1,4 @@
+using amazon.Features.Carts.Models;
 using amazon.Features.Categories.Models;
 using amazon.Features.Products.Models;
 using amazon.Features.Users.Models;
@@ -17,6 +18,9 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories { get; set; }
     
     public DbSet<Product> Products { get; set; }
+    
+    public DbSet<Cart> Carts { get; set; }
+    public DbSet<CartItem> CartItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -119,6 +123,49 @@ public class AppDbContext : DbContext
             entity.HasOne<Category>()
                 .WithMany()
                 .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+        
+        // Cart configuration
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(c => c.CartId);
+
+            entity.Property(c => c.CartId)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(c => c.CreatedAt)
+                .HasColumnType("datetime")
+                .IsRequired();
+
+            entity.HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            entity.HasIndex(c => c.UserId)
+                .IsUnique();
+        });
+
+// CartItem configuration
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(ci => ci.CartItemId);
+
+            entity.Property(ci => ci.CartItemId)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(ci => ci.Quantity)
+                .IsRequired();
+
+            entity.HasOne(ci => ci.Cart)
+                .WithMany(c => c.CartItems)
+                .HasForeignKey(ci => ci.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(ci => ci.Product)
+                .WithMany()
+                .HasForeignKey(ci => ci.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

@@ -115,4 +115,62 @@ public class ProductService : IProductService
             ImageUrl = product.ImageUrl
         };
     }
+    
+    
+    
+    public async Task<ProductPagedResponse> SearchAsync(
+        ProductSearchRequest request)
+    {
+        // Validate pagination
+        if (request.PageNumber < 1)
+            throw new ArgumentException("Page number must be at least 1.");
+
+        if (request.PageSize < 1 || request.PageSize > 100)
+            throw new ArgumentException("Page size must be between 1 and 100.");
+
+        // Validate price range
+        if (request.MinPrice < 0 || request.MaxPrice < 0)
+            throw new ArgumentException("Price cannot be negative.");
+
+        if (request.MinPrice.HasValue &&
+            request.MaxPrice.HasValue &&
+            request.MinPrice > request.MaxPrice)
+        {
+            throw new ArgumentException(
+                "Minimum price cannot exceed maximum price.");
+        }
+
+        // Validate sorting
+        var allowedSortFields = new[] { "name", "price" };
+
+        if (!allowedSortFields.Contains(request.SortBy.ToLower()))
+            throw new ArgumentException("Invalid sorting field.");
+
+        if (request.SortOrder.ToLower() != "asc" &&
+            request.SortOrder.ToLower() != "desc")
+        {
+            throw new ArgumentException(
+                "Sort order must be either 'asc' or 'desc'.");
+        }
+
+        // Execute repository search
+        var (products, totalCount) =
+            await _productRepository.SearchAsync(request);
+
+        // Calculate pagination
+        var totalPages = (int)Math.Ceiling(
+            (double)totalCount / request.PageSize);
+
+        return new ProductPagedResponse
+        {
+            Products = products.Select(MapToResponse).ToList(),
+            TotalCount = totalCount,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize,
+            TotalPages = totalPages,
+            HasPreviousPage = request.PageNumber > 1,
+            HasNextPage = request.PageNumber < totalPages
+        };
+    }
+
 }

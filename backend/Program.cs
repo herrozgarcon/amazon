@@ -1,5 +1,9 @@
 using System.Text;
 using amazon.Data;
+using amazon.Features.Carts.repositories;
+using amazon.Features.Carts.repositories.interfaceRepos;
+using amazon.Features.Carts.Services;
+using amazon.Features.Carts.Services.interfaceServices;
 using amazon.Features.Categories.repositories;
 using amazon.Features.Categories.repositories.interfaceRepos;
 using amazon.Features.Categories.Services;
@@ -82,6 +86,10 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
+
+// Cart Dependency Injection
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 

@@ -15,4 +15,6 @@ public interface IProductService
         UpdateProductRequest request);
 
     Task<bool> DeleteAsync(int productId);
+    
+    Task<ProductPagedResponse> SearchAsync(ProductSearchRequest request);
 }

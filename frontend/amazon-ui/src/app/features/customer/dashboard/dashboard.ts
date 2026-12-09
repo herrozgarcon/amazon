@@ -27,6 +27,8 @@ export class Dashboard implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly searchTerm = signal('');
+
+
   readonly selectedCategory = signal<number | null>(null);
   readonly filteredProducts = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
