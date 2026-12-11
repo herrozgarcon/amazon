@@ -1,13 +1,96 @@
 <div class="storefront">
-  <header class="store-header"><a class="store-brand" href="/customer-dashboard"><span class="brand-mark">S</span> ShopEase</a><div class="header-search"><span>⌕</span><input type="search" placeholder="Search products" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)"></div><div class="customer-area"><span class="greeting">Hi, {{ currentUser?.fullName || 'there' }}</span><button type="button" (click)="logout()">Log out</button></div></header>
+  <header class="store-header">
+    <a class="store-brand" href="/customer-dashboard"><span class="brand-mark">S</span> ShopEase</a>
+    <div class="header-search">
+      <span>⌕</span
+      ><input
+        type="search"
+        placeholder="Search products"
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+    <div class="customer-area">
+      <span class="greeting">Hi, {{ currentUser?.fullName || 'there' }}</span
+      ><button type="button" (click)="logout()">Log out</button>
+    </div>
+  </header>
   <main class="store-main">
-    <section class="welcome-banner"><div><p class="eyebrow">WELCOME TO SHopease</p><h1>Find something you’ll love.</h1><p>Browse the latest products from our catalog.</p></div><div class="banner-mark">S</div></section>
-    <nav class="category-filters" aria-label="Filter products by category"><button type="button" [class.selected]="selectedCategory() === null" (click)="chooseCategory(null)">All products</button>@for (category of categories(); track category.categoryId) {<button type="button" [class.selected]="selectedCategory() === category.categoryId" (click)="chooseCategory(category.categoryId)">{{ category.name }}</button>}</nav>
-    <div class="catalog-heading"><div><p class="eyebrow">THE CATALOG</p><h2>{{ selectedCategory() ? categoryName(selectedCategory()!) : 'Browse products' }}</h2></div><span>{{ filteredProducts().length }} items</span></div>
-    @if (isLoading()) {<div class="catalog-state">Loading products…</div>}
-    @else if (errorMessage()) {<div class="catalog-state error-state"><strong>We couldn’t load the catalog</strong><span>{{ errorMessage() }}</span></div>}
-    @else if (!filteredProducts().length) {<div class="catalog-state"><strong>No products found</strong><span>Try another search or category.</span></div>}
-    @else {<section class="product-grid">@for (product of filteredProducts(); track product.productId) {<article class="product-card"><div class="product-image">@if (product.imageUrl) {<img [src]="product.imageUrl" [alt]="product.name" loading="lazy">} @else {<span>▦</span>}<span class="category-tag">{{ categoryName(product.categoryId) }}</span></div><div class="product-copy"><h3>{{ product.name }}</h3><p>{{ product.description || 'Discover more about this item.' }}</p><div class="product-bottom"><strong>{{ product.price | currency:'INR' }}</strong><span [class.out-of-stock]="product.stockQuantity === 0">{{ product.stockQuantity > 0 ? 'In stock' : 'Out of stock' }}</span></div></div></article>}</section>}
+    <section class="welcome-banner">
+      <div>
+        <p class="eyebrow">WELCOME TO SHopease</p>
+        <h1>Find something you’ll love.</h1>
+        <p>Browse the latest products from our catalog.</p>
+      </div>
+      <div class="banner-mark">S</div>
+    </section>
+    <nav class="category-filters" aria-label="Filter products by category">
+      <button
+        type="button"
+        [class.selected]="selectedCategory() === null"
+        (click)="chooseCategory(null)"
+      >
+        All products
+      </button>
+      @for (category of categories(); track category.categoryId) {
+        <button
+          type="button"
+          [class.selected]="selectedCategory() === category.categoryId"
+          (click)="chooseCategory(category.categoryId)"
+        >
+          {{ category.name }}
+        </button>
+      }
+    </nav>
+    <div class="catalog-heading">
+      <div>
+        <p class="eyebrow">THE CATALOG</p>
+        <h2>{{ selectedCategory() ? categoryName(selectedCategory()!) : 'Browse products' }}</h2>
+      </div>
+      <span>{{ filteredProducts().length }} items</span>
+    </div>
+    @if (isLoading()) {
+      <div class="catalog-state">Loading products…</div>
+    } @else if (errorMessage()) {
+      <div class="catalog-state error-state">
+        <strong>We couldn’t load the catalog</strong><span>{{ errorMessage() }}</span>
+      </div>
+    } @else if (!filteredProducts().length) {
+      <div class="catalog-state">
+        <strong>No products found</strong><span>Try another search or category.</span>
+      </div>
+    } @else {
+      <section class="product-grid">
+        @for (product of filteredProducts(); track product.productId) {
+          <article
+            class="product-card"
+            [routerLink]="['/customer-dashboard/products', product.productId]"
+            tabindex="0"
+          >
+            <div class="product-image">
+              @if (product.imageUrl) {
+                <img [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
+              } @else {
+                <span>▦</span>
+              }
+              <span class="category-tag">{{ categoryName(product.categoryId) }}</span>
+            </div>
+            <div class="product-copy">
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.description || 'Discover more about this item.' }}</p>
+              <div class="product-bottom">
+                <strong>{{ product.price | currency: 'INR' }}</strong
+                ><span [class.out-of-stock]="product.stockQuantity === 0">{{
+                  product.stockQuantity > 0 ? 'In stock' : 'Out of stock'
+                }}</span>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    }
   </main>
-  <footer class="store-footer">© {{ currentUser?.fullName ? 'ShopEase' : 'ShopEase' }} · A better way to shop</footer>
+  <footer class="store-footer">
+    © {{ currentUser?.fullName ? 'ShopEase' : 'ShopEase' }} · A better way to shop
+  </footer>
 </div>

@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../auth/services/auth';
 import { Category } from '../../categories/models/category.model';
@@ -11,7 +11,7 @@ import { ProductService } from '../../products/services/product';
 @Component({
   selector: 'app-customer-dashboard',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe,RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })

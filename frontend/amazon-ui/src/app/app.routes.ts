@@ -11,6 +11,7 @@ import { customerGuard } from './features/auth/guards/customer-guard';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AdminOverview } from './features/admin/overview/overview';
+import {ProductDetails} from './features/products/product-details/product-details';
 
 @Component({
   standalone: true,
@@ -47,5 +48,11 @@ export const routes: Routes = [
   { path: 'products', redirectTo: 'admin-dashboard/products', pathMatch: 'full' },
   { path: 'categories', redirectTo: 'admin-dashboard/categories', pathMatch: 'full' },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-  { path: '**', redirectTo: 'login' }
+  {
+    path: 'customer-dashboard/products/:id',
+    component: ProductDetails,
+    canActivate: [authGuard, customerGuard]
+  },
+  { path: '**', redirectTo: 'login' },
+
 ];
